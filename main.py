@@ -163,14 +163,19 @@ def exchange_rate_time_series_data(
         return { 'error': f"API request failed with error: {e}" }
 
 def start_mcp_server():
-    asyncio.run(
-        mcp.run_async(
-            transport="streamable-http",
-            host=HOST,
-            port=PORT,
+    # Support both stdio and streamable-http
+    transport = os.getenv('MCP_TRANSPORT', default='stdio')
+    if transport == 'streamable-http':
+        asyncio.run(
+            mcp.run_async(
+                transport="streamable-http",
+                host=HOST,
+                port=PORT,
+            )
         )
-    )
+    else:
+        # Default to stdio
+        mcp.run()
 
 if __name__ == "__main__":
     start_mcp_server()
-
